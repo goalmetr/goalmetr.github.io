@@ -1,0 +1,2483 @@
+```html
+<!DOCTYPE html>
+<html lang="az" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOALMETR.AZ — Futbol Analiz və Kupon Platforması</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#090e1a',
+            panel: '#111827',
+            panel2: '#162033',
+            glass: 'rgba(148, 163, 184, 0.14)',
+            emerald: '#10b981',
+            amber: '#f59e0b',
+            sky: '#38bdf8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090e1a;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.06), transparent 42%);
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(20, 30, 48, 0.92) 0%, rgba(13, 20, 34, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+    .glass-subtle {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-pulse {
+      animation: pulseLive 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#090e1a]/88 border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#top" data-action="reset-filters" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 border border-emerald-300/30">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M12 7.5l4.2 3-1.6 5H9.4l-1.6-5L12 7.5z" fill="currentColor" stroke="none" />
+            <path d="M12 2.5v5M20.8 9.2l-4.6 1.3M17.5 20.2l-2.9-4.7M6.5 20.2l2.9-4.7M3.2 9.2l4.6 1.3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg sm:text-xl font-black tracking-tight text-white">GOALMETR<span class="text-emerald-400">.AZ</span></span>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-pulse"></span>
+              Analitika
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Statistik Futbol Analizi &amp; Kupon Mühərriki</p>
+        </div>
+      </a>
+
+      <!-- Right Controls: Live AZT Clock, VİP AL & + Yeni Analiz -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl glass-subtle text-xs">
+          <span class="text-sky-400 font-semibold">AZT (UTC+4)</span>
+          <span id="aztClock" class="font-mono font-bold text-white tracking-tight">--:--:--</span>
+        </div>
+
+        <button
+          id="openVipModalBtn"
+          type="button"
+          data-action="open-vip-modal"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-lg shadow-amber-500/25 border border-amber-200/40 transition active:scale-[0.98] cursor-pointer"
+        >
+          <span id="vipHeaderBadgeText">👑 VİP AL</span>
+        </button>
+
+        <button
+          id="openAddModalBtn"
+          type="button"
+          data-action="open-add-modal"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>+ Yeni Analiz</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <div id="top" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-12 flex-1">
+
+    <!-- Hero Title & Summary Stats Strip -->
+    <section class="mb-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 mb-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold mb-2">
+              <span>📅 26–29 Noyabr 2026 Təqvimi</span>
+              <span>•</span>
+              <span>Bakı Vaxtı</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
+              Rəqəmlərlə Dəqiq <span class="text-emerald-400">Futbol Analizləri</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl">
+              Son 5 oyundakı vurulan/buraxılan qollar, xG/xGA göstəriciləri, komanda forması və bank idarəetməsi tövsiyələri ilə seçilmiş proqnozlar.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Stats Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Ümumi Matçlar</div>
+          <div id="statTotalMatches" class="text-2xl font-black text-white mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Aktiv siyahıda</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Pulsuz / Banko</div>
+          <div id="statFreeBanko" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Açıq seçimlər</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">VIP Seçimlər</div>
+          <div id="statVipCount" class="text-2xl font-black text-amber-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Yüksək dəyərli analizlər</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Orta Əmsal</div>
+          <div id="statAvgOdds" class="text-2xl font-black text-sky-400 mt-1">0.00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Seçilmiş filtr üzrə</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE FILTERS ==================== -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 mb-6 space-y-4">
+      <!-- 1. Date Tabs -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tarix Filtrləri</div>
+        <div id="dateFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-date="ALL" class="date-tab px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer">
+            Hamısı
+          </button>
+          <button type="button" data-date="2026-11-26" class="date-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            26 Noyabr (Bu gün)
+          </button>
+          <button type="button" data-date="2026-11-27" class="date-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            27 Noyabr
+          </button>
+          <button type="button" data-date="2026-11-28" class="date-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            28 Noyabr
+          </button>
+          <button type="button" data-date="2026-11-29" class="date-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            29 Noyabr
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. League Filter Pills -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Liqa Seçimi</div>
+        <div id="leagueFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-league="ALL" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer">
+            Hamısı
+          </button>
+          <button type="button" data-league="UEFA Avropa Liqası" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            UEFA Avropa Liqası
+          </button>
+          <button type="button" data-league="Azərbaycan Premyer Liqası" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            Azərbaycan Premyer Liqası
+          </button>
+          <button type="button" data-league="İngiltərə Premyer Liqası" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            İngiltərə Premyer Liqası
+          </button>
+          <button type="button" data-league="İspaniya La Liqa" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            İspaniya La Liqa
+          </button>
+          <button type="button" data-league="İtaliya A Seriyası" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            İtaliya A Seriyası
+          </button>
+          <button type="button" data-league="Almaniya Bundesliqası" class="league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+            Almaniya Bundesliqası
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Category Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1 border-t border-slate-800/80">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kateqoriya</div>
+          <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button type="button" data-category="ALL" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer">
+              Hamısı
+            </button>
+            <button type="button" data-category="BANKO" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+              Günün Bankosu
+            </button>
+            <button type="button" data-category="PULSUZ" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+              Pulsuz
+            </button>
+            <button type="button" data-category="VIP" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+              VIP
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-action="reset-filters"
+          class="self-start sm:self-end px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white glass-subtle transition cursor-pointer"
+        >
+          Filtrləri Sıfırla
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== CONTENT LAYOUT: CARDS GRID + DESKTOP STICKY COUPON ==================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left / Main: Match Cards Grid -->
+      <main class="lg:col-span-8">
+        <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Match cards rendered via JS -->
+        </div>
+
+        <!-- Empty Filter State -->
+        <div id="emptyMatchesBox" class="hidden glass-card rounded-2xl p-10 text-center">
+          <div class="text-3xl mb-2">⚽</div>
+          <h3 class="text-base font-bold text-white">Seçilmiş filtrlərə uyğun matç tapılmadı</h3>
+          <p class="text-xs text-slate-400 mt-1">Tarix, liqa və ya kateqoriya seçimini dəyişdirərək yenidən yoxlayın.</p>
+          <button
+            type="button"
+            data-action="reset-filters"
+            class="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+          >
+            Bütün Matçları Göstər
+          </button>
+        </div>
+      </main>
+
+      <!-- Right Sidebar on Desktop: Sticky Coupon Builder -->
+      <aside id="desktopCouponPanel" class="hidden lg:block lg:col-span-4 sticky top-20">
+        <!-- Populated dynamically by renderCouponPanels() -->
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE STICKY COUPON BAR & DRAWER ==================== -->
+  <div id="mobileCouponStickyBar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur-xl bg-[#0b1222]/95 border-t border-slate-800 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">
+          <span id="mobileCouponCount">0</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] text-slate-400 truncate">Kupon Əmsalı &amp; Uduş</div>
+          <div class="text-xs font-extrabold text-white truncate">
+            Əmsal: <span id="mobileTotalOdds" class="text-amber-400">1.00</span> • Uduş: <span id="mobilePotentialWin" class="text-emerald-400">0.00 AZN</span>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        data-action="open-mobile-coupon"
+        class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 shrink-0 cursor-pointer"
+      >
+        Kuponu Aç
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Coupon Drawer Modal -->
+  <div id="mobileCouponDrawer" class="lg:hidden fixed inset-0 z-50 hidden items-end justify-center bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-t-3xl glass-card border-b-0 p-5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+        <span class="text-sm font-extrabold text-white">Kupon Qutusu</span>
+        <button type="button" data-action="close-mobile-coupon" class="px-2.5 py-1 rounded-lg glass-subtle text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">
+          Bağla ✕
+        </button>
+      </div>
+      <div id="mobileCouponDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETAILED MATCH ANALYSIS ("Ətraflı Məlumat") ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="glass-card rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <div class="flex items-center flex-wrap gap-2">
+              <span id="detailLeagueBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30"></span>
+              <span id="detailKickoffText" class="text-xs text-slate-400 font-medium"></span>
+            </div>
+            <h2 id="detailModalTitle" class="text-lg sm:text-2xl font-black text-white mt-2"></h2>
+          </div>
+          <button
+            type="button"
+            data-action="close-detail-modal"
+            class="p-2 rounded-xl glass-subtle text-slate-300 hover:text-white transition cursor-pointer shrink-0"
+            aria-label="Bağla"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Forecast, Odds, Risk & Bankroll Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-subtle rounded-xl p-3 sm:col-span-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Analitik Proqnoz</div>
+            <div id="detailForecast" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-1"></div>
+          </div>
+          <div class="glass-subtle rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Əmsal</div>
+            <div id="detailOdds" class="text-lg sm:text-xl font-black text-amber-400 mt-1"></div>
+          </div>
+          <div class="glass-subtle rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Risk &amp; Bank</div>
+            <div id="detailRiskStake" class="text-xs sm:text-sm font-bold text-sky-300 mt-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Section 1: Son 5 Görüşdə Vurulan və Buraxılan Qollar -->
+        <section class="glass-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800 pb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-white">
+              Son 5 Görüşdə Vurulan və Buraxılan Qollar
+            </h3>
+            <span class="text-[11px] text-slate-400">Hər iki komanda üçün rəsmi matç göstəriciləri</span>
+          </div>
+
+          <!-- Comparison Summary & Visual Bars -->
+          <div id="detailGoalsComparison" class="space-y-3"></div>
+
+          <!-- Game-by-Game 5-Match Logs Side-by-Side -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div id="detailHomeLast5Log" class="rounded-xl bg-[#090e1a]/80 border border-slate-800 p-3.5 space-y-2"></div>
+            <div id="detailAwayLast5Log" class="rounded-xl bg-[#090e1a]/80 border border-slate-800 p-3.5 space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Section 2: Komandaların Statistik Forması -->
+        <section class="glass-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800 pb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-white">
+              Komandaların Statistik Forması
+            </h3>
+            <span class="text-[11px] text-slate-400">Forma xalı, xG/xGA, Quru oyun, QQ%, Topa nəzarət və Dəqiq zərbə</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="detailHomeStatForm" class="rounded-xl bg-[#090e1a]/80 border border-slate-800 p-4"></div>
+            <div id="detailAwayStatForm" class="rounded-xl bg-[#090e1a]/80 border border-slate-800 p-4"></div>
+          </div>
+        </section>
+
+        <!-- Section 3: Analitik Qeyd & H2H Xülasəsi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-subtle rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-emerald-400 mb-1.5">Analitik Qeyd</div>
+            <p id="detailAnalysisNote" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="glass-subtle rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-sky-400 mb-1.5">H2H (Şəxsi Görüşlər) Xülasəsi</div>
+            <p id="detailH2hSummary" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <button
+            id="detailModalCouponBtn"
+            type="button"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            + Kupona Əlavə Et
+          </button>
+          <button
+            type="button"
+            data-action="close-detail-modal"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold glass-subtle text-slate-200 hover:text-white transition cursor-pointer"
+          >
+            Bağla
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW MATCH ANALYSIS ("+ Yeni Analiz") ==================== -->
+  <div id="addAnalysisModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="glass-card rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <form id="newAnalysisForm" class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div>
+            <h2 id="addModalTitle" class="text-lg font-extrabold text-white">Yeni Matç Analizi Əlavə Et</h2>
+            <p class="text-xs text-slate-400">Canlı siyahıya dərhal əlavə olunacaq</p>
+          </div>
+          <button type="button" data-action="close-add-modal" class="p-2 rounded-xl glass-subtle text-slate-300 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inpLeague" class="block text-xs font-semibold text-slate-300 mb-1">Liqa</label>
+            <select id="inpLeague" required class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400">
+              <option value="UEFA Avropa Liqası">UEFA Avropa Liqası</option>
+              <option value="Azərbaycan Premyer Liqası">Azərbaycan Premyer Liqası</option>
+              <option value="İngiltərə Premyer Liqası">İngiltərə Premyer Liqası</option>
+              <option value="İspaniya La Liqa">İspaniya La Liqa</option>
+              <option value="İtaliya A Seriyası">İtaliya A Seriyası</option>
+              <option value="Almaniya Bundesliqası">Almaniya Bundesliqası</option>
+            </select>
+          </div>
+          <div>
+            <label for="inpCategory" class="block text-xs font-semibold text-slate-300 mb-1">Kateqoriya</label>
+            <select id="inpCategory" required class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400">
+              <option value="BANKO">Günün Bankosu</option>
+              <option value="PULSUZ">Pulsuz</option>
+              <option value="VIP">VIP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inpHome" class="block text-xs font-semibold text-slate-300 mb-1">Ev Sahibi Komanda</label>
+            <input id="inpHome" type="text" required placeholder="Məs: Qarabağ FK" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label for="inpAway" class="block text-xs font-semibold text-slate-300 mb-1">Qonaq Komanda</label>
+            <input id="inpAway" type="text" required placeholder="Məs: Sumqayıt FK" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inpKickoff" class="block text-xs font-semibold text-slate-300 mb-1">Başlama Tarixi və Saatı (AZT)</label>
+            <input id="inpKickoff" type="datetime-local" required value="2026-11-27T19:00" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label for="inpForecast" class="block text-xs font-semibold text-slate-300 mb-1">Proqnoz Seçimi</label>
+            <input id="inpForecast" type="text" required placeholder="Məs: Ev sahibi 1X və Üst 1.5" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="inpOdds" class="block text-xs font-semibold text-slate-300 mb-1">Əmsal</label>
+            <input id="inpOdds" type="number" step="0.01" min="1.05" required value="1.75" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label for="inpRisk" class="block text-xs font-semibold text-slate-300 mb-1">Risk Səviyyəsi</label>
+            <select id="inpRisk" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400">
+              <option value="Aşağı Risk">Aşağı Risk</option>
+              <option value="Orta Risk" selected>Orta Risk</option>
+              <option value="Yüksək Risk">Yüksək Risk</option>
+            </select>
+          </div>
+          <div>
+            <label for="inpStake" class="block text-xs font-semibold text-slate-300 mb-1">Bank Tövsiyəsi</label>
+            <input id="inpStake" type="text" required value="4/10" class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inpNote" class="block text-xs font-semibold text-slate-300 mb-1">Qısa Analitik Qeyd</label>
+          <textarea id="inpNote" rows="2" required placeholder="Komandaların son forması və matç ssenarisi..." class="w-full px-3 py-2.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <button type="button" data-action="close-add-modal" class="px-4 py-2.5 rounded-xl text-xs font-semibold glass-subtle text-slate-300 hover:text-white cursor-pointer">
+            Ləğv Et
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">
+            Əlavə Et
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRIVACY-FIRST VIP & NOTIFICATION SYSTEM ==================== -->
+  <div id="vipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="vipModalTitle">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-amber-500/30">
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/35 mb-1.5">
+              👑 GOALMETR VIP • MƏXFİ BİLDİRİŞ SİSTEMİ
+            </div>
+            <h2 id="vipModalTitle" class="text-lg sm:text-xl font-black text-white">VİP Proqnozları Əldə Et</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Şəxsi məlumat və ya əlaqə vasitəsi göstərilmədən bildiriş və təsdiq axını</p>
+          </div>
+          <button type="button" data-action="close-vip-modal" class="p-2 rounded-xl glass-subtle text-slate-300 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <!-- Current VIP Status Banner -->
+        <div id="vipStatusBanner" class="rounded-xl p-3.5 border text-xs font-bold flex items-center justify-between gap-2"></div>
+
+        <!-- Step 1: Package Selection & Request Code Dispatch -->
+        <div class="rounded-xl bg-[#090e1a]/85 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-amber-300">1. Paket Seçimi və Bildiriş Göndərilməsi</div>
+            <button
+              type="button"
+              data-action="new-vip-code"
+              class="text-[11px] font-bold text-sky-300 hover:text-sky-200 px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 cursor-pointer"
+            >
+              Yeni Kod Yarat
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-action="select-vip-pkg"
+              data-pkg="Həftəlik VİP — 29 AZN"
+              class="vip-pkg-btn p-2.5 rounded-xl border text-left transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-white">Həftəlik VİP</div>
+              <div class="text-[11px] text-amber-300 font-bold mt-0.5">29 AZN • 7 gün</div>
+            </button>
+            <button
+              type="button"
+              data-action="select-vip-pkg"
+              data-pkg="Aylıq VİP — 79 AZN"
+              class="vip-pkg-btn p-2.5 rounded-xl border text-left transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-white">Aylıq VİP</div>
+              <div class="text-[11px] text-emerald-300 font-bold mt-0.5">79 AZN • 30 gün</div>
+            </button>
+            <button
+              type="button"
+              data-action="select-vip-pkg"
+              data-pkg="Mövsüm VİP — 199 AZN"
+              class="vip-pkg-btn p-2.5 rounded-xl border text-left transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-white">Mövsüm VİP</div>
+              <div class="text-[11px] text-sky-300 font-bold mt-0.5">199 AZN • Tam mövsüm</div>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+            <div>
+              <span class="text-slate-400">Sorğu Kodu: </span>
+              <span id="vipRequestCodeDisplay" class="font-mono font-black text-emerald-400 tracking-wider">VIP-0000</span>
+            </div>
+            <div class="text-slate-300 font-semibold">
+              Paket: <span id="vipSelectedPkgLabel" class="text-amber-300">Həftəlik VİP — 29 AZN</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-action="send-vip-notification"
+            class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            🔔 Bildiriş Göndər
+          </button>
+
+          <div id="vipDispatchFeedback" class="text-[11px] text-slate-300 min-h-[16px]"></div>
+        </div>
+
+        <!-- Step 2: Approval Code Unlock -->
+        <div class="rounded-xl bg-[#090e1a]/85 border border-slate-800 p-4 space-y-3">
+          <div class="text-xs font-extrabold text-sky-300">2. Təsdiq Kodu ilə VİP Açılması</div>
+          <p class="text-[11px] text-slate-400">
+            Təsdiq olunmuş təsdiq kodunu (və ya aşağıdakı bildiriş növbəsindən yaradılan kodu) daxil edərək VİP proqnozları açın.
+          </p>
+
+          <div class="flex gap-2">
+            <input
+              id="vipApprovalCodeInput"
+              type="text"
+              placeholder="Təsdiq kodunu daxil edin"
+              class="flex-1 px-3 py-2 rounded-xl glass-subtle text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+            />
+            <button
+              type="button"
+              data-action="unlock-vip-code"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer shrink-0"
+            >
+              VİP-i Aç
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-slate-400">Aktiv sessiya idarəetməsi</span>
+            <button
+              id="revokeVipBtn"
+              type="button"
+              data-action="revoke-vip"
+              class="hidden px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition cursor-pointer"
+            >
+              VİP-i Bağla
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Configurable Notification Endpoint & Local Notification Queue -->
+        <details class="rounded-xl bg-[#090e1a]/70 border border-slate-800 p-4" open>
+          <summary class="text-xs font-extrabold text-slate-200 cursor-pointer select-none">
+            3. Bildiriş Kanalı (Telegram / Webhook) və Bildiriş Növbəsi
+          </summary>
+
+          <div class="mt-3 space-y-3">
+            <div>
+              <label for="vipWebhookUrlInput" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                Webhook / Bot Endpoint URL (İstəyə bağlı — boş qalsa yalnız yerli bildiriş növbəsinə düşür)
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="vipWebhookUrlInput"
+                  type="url"
+                  placeholder="https://example.com/webhook"
+                  class="flex-1 px-3 py-2 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-sky-400"
+                />
+                <button
+                  type="button"
+                  data-action="save-webhook"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35 transition cursor-pointer shrink-0"
+                >
+                  Saxla
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-slate-300">Gələn Bildirişlər &amp; Təsdiq Növbəsi</span>
+                <button
+                  type="button"
+                  data-action="clear-vip-queue"
+                  class="text-[10px] font-bold text-slate-400 hover:text-rose-300 cursor-pointer"
+                >
+                  Növbəni Təmizlə
+                </button>
+              </div>
+              <div id="vipNotificationQueueList" class="space-y-2 max-h-48 overflow-y-auto pr-0.5"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-20 lg:bottom-6 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shadow-2xl">
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // ==================== PRE-POPULATED MATCHES (26–29 NOV 2026, AZT UTC+4) ====================
+    let matches = [
+      {
+        id: 1,
+        league: "UEFA Avropa Liqası",
+        category: "BANKO",
+        home: "Olimpiakos",
+        away: "AC Milan",
+        kickoffISO: "2026-11-26T21:45:00+04:00",
+        forecast: "Hər İki Komanda Qol Vurar (Bəli)",
+        odds: 1.76,
+        risk: "Aşağı Risk",
+        stake: "4/10",
+        note: "Olimpiakos evdə hücum tempini yüksək saxlayır, AC Milan isə son matçlarda yüksək qol məhsuldarlığı və fərdi ustalıqla fərqlənir.",
+        h2h: "Son 4 rəsmi qarşılaşmanın 3-də hər iki komanda fərqlənib; Pireydəki matçlarda orta məhsuldarlıq 2.8 qol təşkil edir.",
+        homeFormStats: {
+          xg: 1.74,
+          xga: 1.12,
+          cleanSheets: 2,
+          bttsPct: 80,
+          possession: 57,
+          shotsOnTarget: 5.4,
+          last5: [
+            { opp: "Asteras Tripolis", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "PAOK", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Malmö FF", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "OFI Krit", ha: "S", gf: 2, ga: 1, res: "W" },
+            { opp: "AEK Afina", ha: "S", gf: 1, ga: 2, res: "L" }
+          ]
+        },
+        awayFormStats: {
+          xg: 2.28,
+          xga: 0.94,
+          cleanSheets: 2,
+          bttsPct: 80,
+          possession: 61,
+          shotsOnTarget: 6.8,
+          last5: [
+            { opp: "Frozinone", ha: "E", gf: 5, ga: 1, res: "W" },
+            { opp: "Bolonya", ha: "S", gf: 2, ga: 1, res: "W" },
+            { opp: "Real Sosyedad", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Udineze", ha: "S", gf: 2, ga: 0, res: "W" },
+            { opp: "Fiorentina", ha: "E", gf: 3, ga: 2, res: "W" }
+          ]
+        }
+      },
+      {
+        id: 2,
+        league: "UEFA Avropa Liqası",
+        category: "PULSUZ",
+        home: "Dinamo Zaqreb",
+        away: "Bayer 04 Leverkuzen",
+        kickoffISO: "2026-11-26T21:45:00+04:00",
+        forecast: "Qonaq Qələbəsi (2) və Üst 1.5 Qol",
+        odds: 1.72,
+        risk: "Aşağı Risk",
+        stake: "4/10",
+        note: "Bayer Leverkuzen yüksək pressinq və sürətli cinah hücumları ilə səfərdə də üstünlük yaradır; Zaqreb açıq oynadıqda boşluq buraxır.",
+        h2h: "Avrokubok təcrübəsində Leverkuzenin son 5 oyundakı top fərqi +11-dir və rəqiblərə cəmi 2 qol imkanı verib.",
+        homeFormStats: {
+          xg: 1.51,
+          xga: 1.29,
+          cleanSheets: 1,
+          bttsPct: 80,
+          possession: 54,
+          shotsOnTarget: 4.6,
+          last5: [
+            { opp: "Riyeka", ha: "E", gf: 2, ga: 1, res: "W" },
+            { opp: "Hayduk Split", ha: "S", gf: 0, ga: 2, res: "L" },
+            { opp: "Slovan Bratislava", ha: "S", gf: 3, ga: 1, res: "W" },
+            { opp: "Osiyek", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Lokomotiva", ha: "E", gf: 2, ga: 0, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 2.39,
+          xga: 0.68,
+          cleanSheets: 3,
+          bttsPct: 40,
+          possession: 64,
+          shotsOnTarget: 7.2,
+          last5: [
+            { opp: "Paderborn", ha: "E", gf: 4, ga: 0, res: "W" },
+            { opp: "Auqsburq", ha: "S", gf: 2, ga: 0, res: "W" },
+            { opp: "Brest", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Ştutqart", ha: "S", gf: 2, ga: 2, res: "D" },
+            { opp: "Mayns 05", ha: "E", gf: 3, ga: 0, res: "W" }
+          ]
+        }
+      },
+      {
+        id: 3,
+        league: "UEFA Avropa Liqası",
+        category: "VIP",
+        home: "Kristal Pelas",
+        away: "Real Sosyedad",
+        kickoffISO: "2026-11-27T00:00:00+04:00",
+        forecast: "Hər İki Komanda Qol Vurar (Bəli)",
+        odds: 1.84,
+        risk: "Orta Risk",
+        stake: "3/10",
+        note: "Hər iki kollektiv vertikal keçidlərdə təhlükəlidir, lakin son turlarda müdafiə xəttində fərdi səhvlər qol ehtimalını artırır.",
+        h2h: "İngiltərə və İspaniya klublarının son avrokubok duellərində yüksək temp və qarşılıqlı qol ssenarisi üstünlük təşkil edib.",
+        homeFormStats: {
+          xg: 1.56,
+          xga: 1.62,
+          cleanSheets: 1,
+          bttsPct: 80,
+          possession: 48,
+          shotsOnTarget: 4.4,
+          last5: [
+            { opp: "Brayton", ha: "S", gf: 1, ga: 2, res: "L" },
+            { opp: "Vulverhempton", ha: "E", gf: 2, ga: 2, res: "D" },
+            { opp: "AZ Alkmaar", ha: "E", gf: 2, ga: 1, res: "W" },
+            { opp: "Aston Villa", ha: "S", gf: 1, ga: 3, res: "L" },
+            { opp: "İpsviç", ha: "E", gf: 2, ga: 0, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 1.64,
+          xga: 1.26,
+          cleanSheets: 1,
+          bttsPct: 80,
+          possession: 57,
+          shotsOnTarget: 5.0,
+          last5: [
+            { opp: "Atletik Bilbao", ha: "S", gf: 2, ga: 3, res: "L" },
+            { opp: "Sevilya", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "AC Milan", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Viktoriya Plzen", ha: "E", gf: 2, ga: 1, res: "W" },
+            { opp: "Osasuna", ha: "E", gf: 0, ga: 1, res: "L" }
+          ]
+        }
+      },
+      {
+        id: 4,
+        league: "UEFA Avropa Liqası",
+        category: "PULSUZ",
+        home: "Yuventus",
+        away: "Omoniya",
+        kickoffISO: "2026-11-27T00:00:00+04:00",
+        forecast: "Ev Sahibi Qələbəsi (1) və Üst 2.5 Qol",
+        odds: 1.65,
+        risk: "Aşağı Risk",
+        stake: "4/10",
+        note: "Yuventus Turində topa sahib olma və cərimə meydançasına giriş sayında böyük üstünlüyə malikdir; hücum üçlüyü formdadır.",
+        h2h: "Allianz Stadiumda keçirilən son 5 rəsmi oyunda Yuventus 4 qələbə qazanıb və cəmi 2 qol buraxıb.",
+        homeFormStats: {
+          xg: 2.16,
+          xga: 0.64,
+          cleanSheets: 3,
+          bttsPct: 40,
+          possession: 60,
+          shotsOnTarget: 6.4,
+          last5: [
+            { opp: "Veneziya", ha: "E", gf: 4, ga: 0, res: "W" },
+            { opp: "Torino", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Lill", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "Parma", ha: "S", gf: 2, ga: 1, res: "W" },
+            { opp: "Latsio", ha: "E", gf: 1, ga: 1, res: "D" }
+          ]
+        },
+        awayFormStats: {
+          xg: 0.92,
+          xga: 1.88,
+          cleanSheets: 0,
+          bttsPct: 60,
+          possession: 43,
+          shotsOnTarget: 3.0,
+          last5: [
+            { opp: "APOEL", ha: "S", gf: 1, ga: 3, res: "L" },
+            { opp: "Anortosis", ha: "E", gf: 2, ga: 1, res: "W" },
+            { opp: "Gent", ha: "S", gf: 0, ga: 2, res: "L" },
+            { opp: "Aris Limassol", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Pafos", ha: "S", gf: 0, ga: 2, res: "L" }
+          ]
+        }
+      },
+      {
+        id: 5,
+        league: "Azərbaycan Premyer Liqası",
+        category: "BANKO",
+        home: "Neftçi PFK",
+        away: "Zirə FK",
+        kickoffISO: "2026-11-27T19:00:00+04:00",
+        forecast: "1X və Üst 1.5 Qol",
+        odds: 1.66,
+        risk: "Aşağı Risk",
+        stake: "4/10",
+        note: "13-cü tur öncəsi Neftçi yüksək forma və sabit hücum xətti ilə seçilir; Zirə isə standart vəziyyətlərdə təhlükə yaradır.",
+        h2h: "Son 5 çempionat görüşündə Neftçi 2, Zirə 1 qələbə qazanıb, 2 matç bərabərliklə bitib.",
+        homeFormStats: {
+          xg: 1.86,
+          xga: 0.86,
+          cleanSheets: 2,
+          bttsPct: 60,
+          possession: 59,
+          shotsOnTarget: 5.6,
+          last5: [
+            { opp: "Araz-Naxçıvan", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Kəpəz", ha: "S", gf: 1, ga: 0, res: "W" },
+            { opp: "Şamaxı", ha: "E", gf: 3, ga: 2, res: "W" },
+            { opp: "Turan Tovuz", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Səbail", ha: "E", gf: 2, ga: 0, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 1.24,
+          xga: 0.92,
+          cleanSheets: 2,
+          bttsPct: 60,
+          possession: 50,
+          shotsOnTarget: 3.8,
+          last5: [
+            { opp: "Turan Tovuz", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Səbail", ha: "S", gf: 2, ga: 0, res: "W" },
+            { opp: "Sabah", ha: "E", gf: 0, ga: 0, res: "D" },
+            { opp: "Kəpəz", ha: "E", gf: 2, ga: 1, res: "W" },
+            { opp: "Qarabağ", ha: "S", gf: 0, ga: 2, res: "L" }
+          ]
+        }
+      },
+      {
+        id: 6,
+        league: "Azərbaycan Premyer Liqası",
+        category: "VIP",
+        home: "Sabah FK",
+        away: "Araz-Naxçıvan PFK",
+        kickoffISO: "2026-11-28T19:00:00+04:00",
+        forecast: "Ev Sahibi Qələbəsi (1) və Üst 1.5 Qol",
+        odds: 1.64,
+        risk: "Orta Risk",
+        stake: "3/10",
+        note: "Sabah son turdakı 5 qollu səfər qələbəsindən sonra hücumda əla ritm tutub; evdə ilk hissədən təzyiq gözlənilir.",
+        h2h: "Premyer Liqa çərçivəsində son 4 qarşılaşmanın 3-də Sabah üstün tərəf olub.",
+        homeFormStats: {
+          xg: 2.11,
+          xga: 1.02,
+          cleanSheets: 1,
+          bttsPct: 60,
+          possession: 58,
+          shotsOnTarget: 6.0,
+          last5: [
+            { opp: "Sumqayıt", ha: "S", gf: 5, ga: 1, res: "W" },
+            { opp: "Zirə", ha: "S", gf: 0, ga: 0, res: "D" },
+            { opp: "Səbail", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Turan Tovuz", ha: "E", gf: 1, ga: 2, res: "L" },
+            { opp: "Şamaxı", ha: "S", gf: 2, ga: 1, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 0.88,
+          xga: 1.84,
+          cleanSheets: 0,
+          bttsPct: 60,
+          possession: 44,
+          shotsOnTarget: 2.9,
+          last5: [
+            { opp: "Neftçi", ha: "S", gf: 1, ga: 3, res: "L" },
+            { opp: "Şamaxı", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Qarabağ", ha: "S", gf: 0, ga: 3, res: "L" },
+            { opp: "Kəpəz", ha: "E", gf: 1, ga: 2, res: "L" },
+            { opp: "Sumqayıt", ha: "S", gf: 1, ga: 1, res: "D" }
+          ]
+        }
+      },
+      {
+        id: 7,
+        league: "İspaniya La Liqa",
+        category: "BANKO",
+        home: "Real Madrid",
+        away: "Deportivo Alaves",
+        kickoffISO: "2026-11-29T00:00:00+04:00",
+        forecast: "Ev Sahibi Qələbəsi (1) və Üst 2.5 Qol",
+        odds: 1.68,
+        risk: "Aşağı Risk",
+        stake: "4/10",
+        note: "Real Madrid Bernabeuda ardıcıl qələbələr seriyası ilə oynayır, hücum xətti yüksək xG və çoxsaylı zərbə ilə rəqibi boğur.",
+        h2h: "Son 6 liqa görüşündə Real Madrid Alavesə uduzmayıb və bu oyunların əksəriyyətində minimum 3 qol vurulub.",
+        homeFormStats: {
+          xg: 2.54,
+          xga: 0.80,
+          cleanSheets: 2,
+          bttsPct: 60,
+          possession: 63,
+          shotsOnTarget: 7.4,
+          last5: [
+            { opp: "Valensiya", ha: "E", gf: 3, ga: 0, res: "W" },
+            { opp: "Xetafe", ha: "S", gf: 2, ga: 1, res: "W" },
+            { opp: "Selta Viqo", ha: "E", gf: 4, ga: 1, res: "W" },
+            { opp: "Atletiko Madrid", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Espanyol", ha: "E", gf: 3, ga: 1, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 1.06,
+          xga: 1.52,
+          cleanSheets: 1,
+          bttsPct: 60,
+          possession: 45,
+          shotsOnTarget: 3.3,
+          last5: [
+            { opp: "Malyorka", ha: "E", gf: 1, ga: 0, res: "W" },
+            { opp: "Vilyarreal", ha: "S", gf: 0, ga: 3, res: "L" },
+            { opp: "Rayo Valyekano", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Betis", ha: "S", gf: 1, ga: 2, res: "L" },
+            { opp: "Las Palmas", ha: "E", gf: 2, ga: 1, res: "W" }
+          ]
+        }
+      },
+      {
+        id: 8,
+        league: "Azərbaycan Premyer Liqası",
+        category: "PULSUZ",
+        home: "Qarabağ FK",
+        away: "Sumqayıt FK",
+        kickoffISO: "2026-11-29T17:00:00+04:00",
+        forecast: "Ev Sahibi Qələbəsi (1) və Üst 1.5 Qol",
+        odds: 1.58,
+        risk: "Aşağı Risk",
+        stake: "5/10",
+        note: "Qarabağ 13-cü turun ev oyununda dominant top nəzarəti və yüksək pressinqlə xal itkilərini kompensasiya etməyə çalışacaq.",
+        h2h: "Son 5 qarşılaşmada Qarabağ yüksək qol ortalaması və etibarlı müdafiə oyunu ilə fərqlənib.",
+        homeFormStats: {
+          xg: 2.22,
+          xga: 0.72,
+          cleanSheets: 3,
+          bttsPct: 40,
+          possession: 66,
+          shotsOnTarget: 6.9,
+          last5: [
+            { opp: "Kəpəz", ha: "E", gf: 0, ga: 0, res: "D" },
+            { opp: "Turan Tovuz", ha: "S", gf: 0, ga: 1, res: "L" },
+            { opp: "Araz-Naxçıvan", ha: "E", gf: 3, ga: 0, res: "W" },
+            { opp: "Zirə", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "Şamaxı", ha: "S", gf: 2, ga: 2, res: "D" }
+          ]
+        },
+        awayFormStats: {
+          xg: 1.04,
+          xga: 1.94,
+          cleanSheets: 1,
+          bttsPct: 60,
+          possession: 47,
+          shotsOnTarget: 3.4,
+          last5: [
+            { opp: "Sabah", ha: "E", gf: 1, ga: 5, res: "L" },
+            { opp: "Səbail", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Araz-Naxçıvan", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Turan Tovuz", ha: "S", gf: 0, ga: 2, res: "L" },
+            { opp: "Kəpəz", ha: "E", gf: 2, ga: 0, res: "W" }
+          ]
+        }
+      },
+      {
+        id: 9,
+        league: "İngiltərə Premyer Liqası",
+        category: "VIP",
+        home: "Arsenal",
+        away: "Mançester Siti",
+        kickoffISO: "2026-11-29T20:30:00+04:00",
+        forecast: "Hər İki Komanda Qol Vurar (Bəli)",
+        odds: 1.67,
+        risk: "Orta Risk",
+        stake: "3/10",
+        note: "İki hücum yönümlü nəhəngin qarşılaşmasında standart vəziyyətlər, cinah ötürmələri və yüksək temp qol şanslarını artırır.",
+        h2h: "Son Premyer Liqa qarşılaşmalarında hər iki komandanın qol vurma tezliyi olduqca yüksəkdir.",
+        homeFormStats: {
+          xg: 2.14,
+          xga: 1.02,
+          cleanSheets: 2,
+          bttsPct: 60,
+          possession: 59,
+          shotsOnTarget: 6.1,
+          last5: [
+            { opp: "Nyukasl", ha: "S", gf: 2, ga: 2, res: "D" },
+            { opp: "Bornmut", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Vest Hem", ha: "S", gf: 2, ga: 0, res: "W" },
+            { opp: "Çelsi", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Everton", ha: "E", gf: 2, ga: 0, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 2.26,
+          xga: 1.12,
+          cleanSheets: 1,
+          bttsPct: 80,
+          possession: 65,
+          shotsOnTarget: 6.7,
+          last5: [
+            { opp: "Fulhem", ha: "E", gf: 1, ga: 1, res: "D" },
+            { opp: "Tottenhem", ha: "S", gf: 3, ga: 2, res: "W" },
+            { opp: "Liverpul", ha: "S", gf: 1, ga: 2, res: "L" },
+            { opp: "Sauthempton", ha: "E", gf: 3, ga: 0, res: "W" },
+            { opp: "Nottingem Forest", ha: "S", gf: 2, ga: 1, res: "W" }
+          ]
+        }
+      },
+      {
+        id: 10,
+        league: "Almaniya Bundesliqası",
+        category: "BANKO",
+        home: "Borussiya Dortmund",
+        away: "Bayer 04 Leverkuzen",
+        kickoffISO: "2026-11-29T22:30:00+04:00",
+        forecast: "Üst 2.5 Qol və Qol/Qol",
+        odds: 1.74,
+        risk: "Aşağı Risk",
+        stake: "4/10",
+        note: "Dortmundda açıq futbol və yüksək sürət ənənəsi qorunur; hər iki tərəfin hücum xətti cərimə meydançasında kəskindir.",
+        h2h: "Son 6 Bundesliqa matçının 5-də 3 və daha çox qol qeydə alınıb.",
+        homeFormStats: {
+          xg: 2.08,
+          xga: 1.30,
+          cleanSheets: 1,
+          bttsPct: 80,
+          possession: 57,
+          shotsOnTarget: 5.9,
+          last5: [
+            { opp: "Frayburq", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Sankt-Pauli", ha: "S", gf: 2, ga: 1, res: "W" },
+            { opp: "Bavariya", ha: "S", gf: 1, ga: 3, res: "L" },
+            { opp: "Union Berlin", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "Auqsburq", ha: "E", gf: 2, ga: 2, res: "D" }
+          ]
+        },
+        awayFormStats: {
+          xg: 2.39,
+          xga: 0.68,
+          cleanSheets: 3,
+          bttsPct: 40,
+          possession: 64,
+          shotsOnTarget: 7.2,
+          last5: [
+            { opp: "Paderborn", ha: "E", gf: 4, ga: 0, res: "W" },
+            { opp: "Auqsburq", ha: "S", gf: 2, ga: 0, res: "W" },
+            { opp: "Brest", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Ştutqart", ha: "S", gf: 2, ga: 2, res: "D" },
+            { opp: "Mayns 05", ha: "E", gf: 3, ga: 0, res: "W" }
+          ]
+        }
+      }
+    ];
+
+    // ==================== APPLICATION STATE & PRIVACY-FIRST VIP STORE ====================
+    const VIP_UNLOCKED_KEY = "goalmetr_vip_unlocked_v2";
+    const VIP_QUEUE_KEY = "goalmetr_vip_queue_v2";
+    const VIP_ENDPOINT_KEY = "goalmetr_vip_endpoint_v2";
+
+    let activeDate = "ALL";
+    let activeLeague = "ALL";
+    let activeCategory = "ALL";
+    let selectedCouponIds = [];
+    let couponStake = 20;
+
+    let isVipUnlocked = loadBooleanStorage(VIP_UNLOCKED_KEY);
+    let selectedVipPackage = "Həftəlik VİP — 29 AZN";
+    let vipRequestCode = generateRequestCode();
+    let vipEndpointUrl = loadStringStorage(VIP_ENDPOINT_KEY);
+    let vipNotificationQueue = loadQueueStorage(VIP_QUEUE_KEY);
+
+    function loadBooleanStorage(key) {
+      try {
+        return localStorage.getItem(key) === "true";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function saveBooleanStorage(key, val) {
+      try {
+        localStorage.setItem(key, val ? "true" : "false");
+      } catch (_) {}
+    }
+
+    function loadStringStorage(key) {
+      try {
+        return localStorage.getItem(key) || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function saveStringStorage(key, val) {
+      try {
+        localStorage.setItem(key, val || "");
+      } catch (_) {}
+    }
+
+    function loadQueueStorage(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveQueueStorage(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (_) {}
+    }
+
+    function generateRequestCode() {
+      return "VIP-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function generateApprovalCode(requestCode) {
+      const digits = String(requestCode || "0000").replace(/\D/g, "").padStart(4, "0").slice(-4);
+      return `GM-${digits}`;
+    }
+
+    function isMatchVipLocked(match) {
+      return Boolean(match && match.category === "VIP" && !isVipUnlocked);
+    }
+
+    function setVipUnlocked(unlocked) {
+      isVipUnlocked = Boolean(unlocked);
+      saveBooleanStorage(VIP_UNLOCKED_KEY, isVipUnlocked);
+      if (!isVipUnlocked) {
+        selectedCouponIds = selectedCouponIds.filter((id) => {
+          const m = matches.find((item) => Number(item.id) === Number(id));
+          return m ? !isMatchVipLocked(m) : true;
+        });
+      }
+      renderApp();
+      renderVipModal();
+    }
+
+    function updateVipHeaderButton() {
+      const btn = document.getElementById("openVipModalBtn");
+      const txt = document.getElementById("vipHeaderBadgeText");
+      if (!btn || !txt) return;
+
+      if (isVipUnlocked) {
+        btn.className =
+          "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 border border-emerald-200/40 transition active:scale-[0.98] cursor-pointer";
+        txt.textContent = "👑 VİP AKTİVDİR";
+      } else {
+        btn.className =
+          "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-lg shadow-amber-500/25 border border-amber-200/40 transition active:scale-[0.98] cursor-pointer";
+        txt.textContent = "👑 VİP AL";
+      }
+    }
+
+    // ==================== BAKU TIME & COUNTDOWN HELPERS ====================
+    function formatBakuDateParts(isoString) {
+      const dateObj = new Date(isoString);
+      const datePart = new Intl.DateTimeFormat("az-AZ", {
+        timeZone: "Asia/Baku",
+        day: "2-digit",
+        month: "long"
+      }).format(dateObj);
+      const timePart = new Intl.DateTimeFormat("az-AZ", {
+        timeZone: "Asia/Baku",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(dateObj);
+      return {
+        datePart,
+        timePart,
+        fullLabel: `${datePart}, ${timePart} AZT`
+      };
+    }
+
+    function getCountdownBadge(isoString) {
+      const kickoffMs = new Date(isoString).getTime();
+      const nowMs = Date.now();
+      const diffSec = Math.floor((kickoffMs - nowMs) / 1000);
+
+      if (diffSec <= 0 && diffSec >= -6900) {
+        return {
+          label: "CANLI",
+          cls: "bg-rose-500/20 text-rose-300 border border-rose-500/40",
+          isLive: true
+        };
+      }
+      if (diffSec < -6900) {
+        return {
+          label: "Bitib",
+          cls: "bg-slate-800/90 text-slate-400 border border-slate-700",
+          isLive: false
+        };
+      }
+
+      const days = Math.floor(diffSec / 86400);
+      const hours = Math.floor((diffSec % 86400) / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+
+      const timeText = days > 0 ? `${days}g ${hours}s ${mins}d` : `${hours}s ${mins}d`;
+
+      return {
+        label: `Başlamasına ${timeText}`,
+        cls: "bg-sky-500/15 text-sky-300 border border-sky-500/30",
+        isLive: false
+      };
+    }
+
+    function updateAztClock() {
+      const el = document.getElementById("aztClock");
+      if (!el) return;
+      el.textContent = new Intl.DateTimeFormat("az-AZ", {
+        timeZone: "Asia/Baku",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(new Date());
+    }
+
+    // ==================== FILTERING & SUMMARY STATS ====================
+    function getFilteredMatches() {
+      return matches.filter((m) => {
+        const matchDate = activeDate === "ALL" || m.kickoffISO.startsWith(activeDate);
+        const matchLeague = activeLeague === "ALL" || m.league === activeLeague;
+        const matchCategory = activeCategory === "ALL" || m.category === activeCategory;
+        return matchDate && matchLeague && matchCategory;
+      });
+    }
+
+    function updateSummaryStrip(list) {
+      const totalEl = document.getElementById("statTotalMatches");
+      const freeBankoEl = document.getElementById("statFreeBanko");
+      const vipEl = document.getElementById("statVipCount");
+      const avgOddsEl = document.getElementById("statAvgOdds");
+
+      const total = list.length;
+      const freeBanko = list.filter((m) => m.category === "PULSUZ" || m.category === "BANKO").length;
+      const vip = list.filter((m) => m.category === "VIP").length;
+      const avgOdds = total > 0
+        ? (list.reduce((acc, item) => acc + Number(item.odds || 0), 0) / total).toFixed(2)
+        : "0.00";
+
+      totalEl.textContent = total;
+      freeBankoEl.textContent = freeBanko;
+      vipEl.textContent = vip;
+      avgOddsEl.textContent = avgOdds;
+    }
+
+    function syncFilterStyles() {
+      document.querySelectorAll(".date-tab").forEach((btn) => {
+        const isActive = btn.getAttribute("data-date") === activeDate;
+        btn.className = isActive
+          ? "date-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 transition whitespace-nowrap cursor-pointer"
+          : "date-tab px-3.5 py-2 rounded-xl text-xs font-semibold glass-subtle text-slate-300 hover:text-white transition whitespace-nowrap cursor-pointer";
+      });
+
+      document.querySelectorAll(".league-pill").forEach((btn) => {
+        const isActive = btn.getAttribute("data-league") === activeLeague;
+        btn.className = isActive
+          ? "league-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/50 transition whitespace-nowrap cursor-pointer"
+          : "league-pill px-3.5 py-1.5 rounded-full text-xs font-semibold glass-subtle text-slate-300 hover:text-white transition whitespace-nowrap cursor-pointer";
+      });
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        const isActive = btn.getAttribute("data-category") === activeCategory;
+        btn.className = isActive
+          ? "cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition whitespace-nowrap cursor-pointer"
+          : "cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold glass-subtle text-slate-300 hover:text-white transition whitespace-nowrap cursor-pointer";
+      });
+    }
+
+    function resetAllFilters() {
+      activeDate = "ALL";
+      activeLeague = "ALL";
+      activeCategory = "ALL";
+      renderApp();
+    }
+
+    // ==================== RENDER MATCH CARDS ====================
+    function getCategoryPill(category) {
+      if (category === "BANKO") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/35">Günün Bankosu</span>`;
+      }
+      if (category === "VIP") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/35">VIP</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-sky-500/15 text-sky-300 border border-sky-500/35">Pulsuz</span>`;
+    }
+
+    function getRiskBadgeClass(risk) {
+      if (risk.includes("Aşağı")) return "bg-emerald-500/10 text-emerald-300 border-emerald-500/30";
+      if (risk.includes("Yüksək")) return "bg-rose-500/10 text-rose-300 border-rose-500/30";
+      return "bg-amber-500/10 text-amber-300 border-amber-500/30";
+    }
+
+    function renderMatchesGrid() {
+      const grid = document.getElementById("matchesGrid");
+      const emptyBox = document.getElementById("emptyMatchesBox");
+      const filtered = getFilteredMatches();
+
+      updateSummaryStrip(filtered);
+      syncFilterStyles();
+      updateVipHeaderButton();
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyBox.classList.remove("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((match) => {
+        const dt = formatBakuDateParts(match.kickoffISO);
+        const cd = getCountdownBadge(match.kickoffISO);
+        const vipLocked = isMatchVipLocked(match);
+        const inCoupon = !vipLocked && selectedCouponIds.includes(Number(match.id));
+        const liveDot = cd.isLive ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-400 live-pulse inline-block mr-1"></span>` : "";
+
+        const forecastBlockHtml = vipLocked
+          ? `<button
+               type="button"
+               data-action="open-vip-modal"
+               class="w-full text-left rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/35 p-2.5 transition cursor-pointer"
+             >
+               <div class="text-[10px] uppercase tracking-wider text-amber-300/90 font-bold">VİP Proqnoz Kilidlidir</div>
+               <div class="text-xs sm:text-sm font-black text-amber-300 mt-0.5 tracking-tight">
+                 PROQNOZA BAXMAQ ÜÇÜN VİP ƏLDƏ EDİN
+               </div>
+             </button>`
+          : `<div class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5 leading-snug">${escapeHtml(match.forecast)}</div>`;
+
+        const oddsBadgeHtml = vipLocked
+          ? `<span class="px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-black text-xs shrink-0">
+               🔒 VİP
+             </span>`
+          : `<div class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 font-black text-sm shrink-0">
+               ${Number(match.odds).toFixed(2)}
+             </div>`;
+
+        const couponBtnHtml = vipLocked
+          ? `<button
+               type="button"
+               data-action="open-vip-modal"
+               class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition cursor-pointer"
+             >
+               👑 VİP AL
+             </button>`
+          : `<button
+               type="button"
+               data-action="toggle-coupon"
+               data-id="${match.id}"
+               class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                 inCoupon
+                   ? "bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20"
+                   : "bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-emerald-500/40"
+               }"
+             >
+               ${inCoupon ? "✓ Kuponda Seçildi" : "+ Kupona Əlavə Et"}
+             </button>`;
+
+        return `
+          <article class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-slate-600/80 transition">
+            <div class="space-y-3.5">
+              <!-- Top Row: League + Category -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-sky-300 truncate">${escapeHtml(match.league)}</span>
+                ${getCategoryPill(match.category)}
+              </div>
+
+              <!-- Date/Time + Countdown -->
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300 font-semibold">${dt.fullLabel}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap ${cd.cls}">${liveDot}${cd.label}</span>
+              </div>
+
+              <!-- Teams -->
+              <div class="glass-subtle rounded-xl p-3 flex items-center justify-between gap-2 text-center">
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(match.home)}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">Ev Sahibi</div>
+                </div>
+                <div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-[11px] font-black text-slate-300 shrink-0">
+                  VS
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(match.away)}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">Qonaq</div>
+                </div>
+              </div>
+
+              <!-- Analytical Forecast & Odds -->
+              <div class="rounded-xl bg-[#090e1a]/75 border border-slate-800/90 p-3 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    ${vipLocked ? "" : `<div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Proqnoz</div>`}
+                    ${forecastBlockHtml}
+                  </div>
+                  ${oddsBadgeHtml}
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/70 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-md border font-semibold ${getRiskBadgeClass(match.risk)}">
+                    ${escapeHtml(match.risk)}
+                  </span>
+                  <span class="text-slate-300 font-semibold">
+                    Bank: <strong class="text-white">${escapeHtml(match.stake)}</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                data-action="open-detail"
+                data-id="${match.id}"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold glass-subtle hover:bg-slate-800 text-white transition cursor-pointer"
+              >
+                Ətraflı Məlumat
+              </button>
+              ${couponBtnHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ==================== LAST 5 & STATISTICAL FORM ENGINE ====================
+    function buildDefaultStatsIfMissing(match) {
+      if (match.homeFormStats && match.awayFormStats) return match;
+      const defaultGames = [
+        { opp: "Son Görüş 1", ha: "E", gf: 2, ga: 1, res: "W" },
+        { opp: "Son Görüş 2", ha: "S", gf: 1, ga: 1, res: "D" },
+        { opp: "Son Görüş 3", ha: "E", gf: 2, ga: 0, res: "W" },
+        { opp: "Son Görüş 4", ha: "S", gf: 1, ga: 2, res: "L" },
+        { opp: "Son Görüş 5", ha: "E", gf: 3, ga: 1, res: "W" }
+      ];
+      return {
+        ...match,
+        homeFormStats: match.homeFormStats || {
+          xg: 1.75, xga: 1.05, cleanSheets: 2, bttsPct: 60, possession: 55, shotsOnTarget: 5.2, last5: defaultGames
+        },
+        awayFormStats: match.awayFormStats || {
+          xg: 1.45, xga: 1.25, cleanSheets: 1, bttsPct: 60, possession: 50, shotsOnTarget: 4.5, last5: defaultGames
+        }
+      };
+    }
+
+    function computeTeamLast5Metrics(statsObj) {
+      const games = (statsObj.last5 || []).slice(0, 5);
+      let gfTotal = 0;
+      let gaTotal = 0;
+      let pts = 0;
+
+      games.forEach((g) => {
+        gfTotal += Number(g.gf || 0);
+        gaTotal += Number(g.ga || 0);
+        if (g.res === "W") pts += 3;
+        else if (g.res === "D") pts += 1;
+      });
+
+      const count = games.length || 5;
+      const maxPts = count * 3;
+      const gd = gfTotal - gaTotal;
+      return {
+        games,
+        gfTotal,
+        gaTotal,
+        avgGf: (gfTotal / count).toFixed(1),
+        avgGa: (gaTotal / count).toFixed(1),
+        gd,
+        gdText: gd > 0 ? `+${gd}` : `${gd}`,
+        pts,
+        maxPts,
+        formPct: Math.round((pts / maxPts) * 100)
+      };
+    }
+
+    function renderLast5LogBox(teamName, roleLabel, metrics) {
+      const gdColor = metrics.gd > 0 ? "text-emerald-400" : metrics.gd < 0 ? "text-rose-400" : "text-slate-300";
+      const rowsHtml = metrics.games.map((g) => {
+        const badgeStyle =
+          g.res === "W"
+            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+            : g.res === "L"
+            ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+            : "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        const haTag = g.ha === "E" ? "Ev" : "Səfər";
+        return `
+          <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-900/85 border border-slate-800 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 shrink-0">${haTag}</span>
+              <span class="text-slate-200 font-medium truncate">${escapeHtml(g.opp)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono font-extrabold text-white">${g.gf}-${g.ga}</span>
+              <span class="w-5 h-5 rounded text-[10px] font-black border flex items-center justify-center ${badgeStyle}">${g.res}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(teamName)}</div>
+            <div class="text-[10px] text-slate-400">${roleLabel} • Son 5 Görüş</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] text-slate-400">Top Fərqi</div>
+            <div class="text-xs font-black ${gdColor}">${metrics.gdText}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2">
+            <div class="text-[10px] text-slate-400">Vurulan Qol (GF)</div>
+            <div class="text-sm font-black text-emerald-400 mt-0.5">${metrics.gfTotal} <span class="text-[10px] font-semibold text-slate-400">(${metrics.avgGf}/oyun)</span></div>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2">
+            <div class="text-[10px] text-slate-400">Buraxılan Qol (GA)</div>
+            <div class="text-sm font-black text-rose-400 mt-0.5">${metrics.gaTotal} <span class="text-[10px] font-semibold text-slate-400">(${metrics.avgGa}/oyun)</span></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-0.5">
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function renderStatFormBox(teamName, statsObj, metrics) {
+      return `
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800">
+          <div class="text-xs font-extrabold text-white truncate">${escapeHtml(teamName)}</div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+            Forma: ${metrics.pts}/${metrics.maxPts} (${metrics.formPct}%)
+          </span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between py-1 border-b border-slate-800/70">
+            <span class="text-slate-400">Forma Xalı</span>
+            <span class="font-bold text-white">${metrics.pts}/${metrics.maxPts} (${metrics.formPct}%)</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-slate-800/70">
+            <span class="text-slate-400">xG / xGA</span>
+            <span class="font-bold text-sky-300">${Number(statsObj.xg).toFixed(2)} / ${Number(statsObj.xga).toFixed(2)}</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-slate-800/70">
+            <span class="text-slate-400">Quru Oyun (Clean Sheets)</span>
+            <span class="font-bold text-emerald-400">${statsObj.cleanSheets} / ${metrics.games.length}</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-slate-800/70">
+            <span class="text-slate-400">QQ % (BTTS)</span>
+            <span class="font-bold text-amber-300">${statsObj.bttsPct}%</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-slate-800/70">
+            <span class="text-slate-400">Topa Nəzarət (%)</span>
+            <span class="font-bold text-white">${statsObj.possession}%</span>
+          </div>
+          <div class="flex items-center justify-between py-1">
+            <span class="text-slate-400">Dəqiq Zərbə / Oyun</span>
+            <span class="font-bold text-sky-300">${Number(statsObj.shotsOnTarget).toFixed(1)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== DETAIL MODAL LOGIC ====================
+    function openDetailModal(matchId) {
+      const rawMatch = matches.find((m) => Number(m.id) === Number(matchId));
+      if (!rawMatch) return;
+
+      const match = buildDefaultStatsIfMissing(rawMatch);
+      const dt = formatBakuDateParts(match.kickoffISO);
+      const homeM = computeTeamLast5Metrics(match.homeFormStats);
+      const awayM = computeTeamLast5Metrics(match.awayFormStats);
+      const vipLocked = isMatchVipLocked(match);
+
+      document.getElementById("detailLeagueBadge").textContent = match.league;
+      document.getElementById("detailKickoffText").textContent = dt.fullLabel;
+      document.getElementById("detailModalTitle").textContent = `${match.home} — ${match.away}`;
+
+      const forecastEl = document.getElementById("detailForecast");
+      const oddsEl = document.getElementById("detailOdds");
+      if (vipLocked) {
+        forecastEl.textContent = "PROQNOZA BAXMAQ ÜÇÜN VİP ƏLDƏ EDİN";
+        forecastEl.className = "text-xs sm:text-sm font-black text-amber-300 mt-1";
+        oddsEl.textContent = "🔒 VİP";
+      } else {
+        forecastEl.textContent = match.forecast;
+        forecastEl.className = "text-sm sm:text-base font-extrabold text-emerald-400 mt-1";
+        oddsEl.textContent = Number(match.odds).toFixed(2);
+      }
+
+      document.getElementById("detailRiskStake").textContent = `${match.risk} • ${match.stake}`;
+
+      const gfSum = Math.max(1, homeM.gfTotal + awayM.gfTotal);
+      const homeGfPct = Math.round((homeM.gfTotal / gfSum) * 100);
+      const awayGfPct = 100 - homeGfPct;
+
+      const gaSum = Math.max(1, homeM.gaTotal + awayM.gaTotal);
+      const homeGaPct = Math.round((homeM.gaTotal / gaSum) * 100);
+      const awayGaPct = 100 - homeGaPct;
+
+      document.getElementById("detailGoalsComparison").innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+              <span class="text-emerald-400">${escapeHtml(match.home)}: ${homeM.gfTotal} qol (${homeM.avgGf})</span>
+              <span class="text-slate-400">Vurulan Qollar (Son 5)</span>
+              <span class="text-sky-300">${awayM.gfTotal} qol (${awayM.avgGf}) :${escapeHtml(match.away)}</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+              <div class="bg-emerald-500 h-full transition-all" style="width: ${homeGfPct}%"></div>
+              <div class="bg-sky-400 h-full transition-all" style="width: ${awayGfPct}%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+              <span class="text-rose-400">${escapeHtml(match.home)}: ${homeM.gaTotal} qol (${homeM.avgGa})</span>
+              <span class="text-slate-400">Buraxılan Qollar (Son 5)</span>
+              <span class="text-amber-300">${awayM.gaTotal} qol (${awayM.avgGa}) :${escapeHtml(match.away)}</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+              <div class="bg-rose-500 h-full transition-all" style="width: ${homeGaPct}%"></div>
+              <div class="bg-amber-400 h-full transition-all" style="width: ${awayGaPct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("detailHomeLast5Log").innerHTML = renderLast5LogBox(match.home, "Ev Sahibi", homeM);
+      document.getElementById("detailAwayLast5Log").innerHTML = renderLast5LogBox(match.away, "Qonaq", awayM);
+
+      document.getElementById("detailHomeStatForm").innerHTML = renderStatFormBox(match.home, match.homeFormStats, homeM);
+      document.getElementById("detailAwayStatForm").innerHTML = renderStatFormBox(match.away, match.awayFormStats, awayM);
+
+      document.getElementById("detailAnalysisNote").textContent = match.note;
+      document.getElementById("detailH2hSummary").textContent = match.h2h;
+
+      const modalBtn = document.getElementById("detailModalCouponBtn");
+      if (vipLocked) {
+        modalBtn.textContent = "👑 VİP AL";
+        modalBtn.className = "w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition cursor-pointer";
+        modalBtn.onclick = () => {
+          closeDetailModal();
+          openVipModal();
+        };
+      } else {
+        const inCoupon = selectedCouponIds.includes(Number(match.id));
+        modalBtn.textContent = inCoupon ? "✓ Kupondan Çıxar" : "+ Kupona Əlavə Et";
+        modalBtn.className = "w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer";
+        modalBtn.onclick = () => {
+          toggleCouponSelection(match.id);
+          closeDetailModal();
+        };
+      }
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ==================== COUPON BUILDER LOGIC ====================
+    function toggleCouponSelection(matchId) {
+      const numericId = Number(matchId);
+      const targetMatch = matches.find((m) => Number(m.id) === numericId);
+      if (targetMatch && isMatchVipLocked(targetMatch)) {
+        showToast("PROQNOZA BAXMAQ ÜÇÜN VİP ƏLDƏ EDİN");
+        openVipModal();
+        return;
+      }
+
+      const exists = selectedCouponIds.includes(numericId);
+      if (exists) {
+        selectedCouponIds = selectedCouponIds.filter((id) => id !== numericId);
+        showToast("Seçim kupondan çıxarıldı");
+      } else {
+        selectedCouponIds.push(numericId);
+        showToast("Seçim kupona əlavə edildi");
+      }
+      renderMatchesGrid();
+      renderCouponPanels();
+    }
+
+    function clearCoupon() {
+      selectedCouponIds = [];
+      renderMatchesGrid();
+      renderCouponPanels();
+      showToast("Kupon təmizləndi");
+    }
+
+    function calculateCouponTotals() {
+      const items = matches.filter((m) => selectedCouponIds.includes(Number(m.id)) && !isMatchVipLocked(m));
+      const totalOdds = items.length > 0
+        ? items.reduce((prod, m) => prod * Number(m.odds || 1), 1)
+        : 1;
+      const validStake = Math.max(1, Number(couponStake) || 20);
+      const potentialReturn = items.length > 0 ? validStake * totalOdds : 0;
+      return { items, totalOdds, stake: validStake, potentialReturn };
+    }
+
+    function buildCouponBuilderHTML(contextPrefix) {
+      const { items, totalOdds, stake, potentialReturn } = calculateCouponTotals();
+
+      if (items.length === 0) {
+        return `
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-white">Kupon Qutusu</h2>
+                <p class="text-[11px] text-slate-400">Analizlərdən seçim əlavə edin</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300">0</span>
+            </div>
+
+            <div class="rounded-xl bg-[#090e1a]/75 border border-dashed border-slate-700/90 p-6 text-center space-y-1.5">
+              <div class="text-2xl">🎟️</div>
+              <div class="text-xs font-bold text-slate-200">Kupon hələ boşdur</div>
+              <p class="text-[11px] text-slate-400">Kartlardakı "+ Kupona Əlavə Et" düyməsi ilə seçimləri birləşdirin.</p>
+            </div>
+
+            <div class="rounded-xl bg-[#090e1a]/80 border border-slate-800 p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Məbləğ (AZN)</span>
+                <input
+                  id="stakeInput_${contextPrefix}"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="${stake}"
+                  oninput="handleStakeInput(this.value)"
+                  class="w-28 px-2.5 py-1.5 rounded-lg glass-subtle text-right font-bold text-white focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Ümumi Əmsal</span>
+                <span class="font-extrabold text-amber-400">1.00</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                <span class="text-slate-300 font-semibold">Potensial Uduş</span>
+                <span class="text-sm font-black text-emerald-400">0.00 AZN</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const itemsHtml = items.map((m) => {
+        const dt = formatBakuDateParts(m.kickoffISO);
+        return `
+          <div class="rounded-xl bg-[#090e1a]/85 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">${escapeHtml(m.home)} — ${escapeHtml(m.away)}</div>
+                <div class="text-[10px] text-slate-400">${dt.fullLabel}</div>
+              </div>
+              <button
+                type="button"
+                data-action="toggle-coupon"
+                data-id="${m.id}"
+                class="text-xs text-slate-400 hover:text-rose-400 px-1.5 py-0.5 rounded transition cursor-pointer shrink-0"
+                title="Sil"
+              >
+                ✕
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/70 text-[11px]">
+              <span class="font-bold text-emerald-400 truncate">${escapeHtml(m.forecast)}</span>
+              <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-black shrink-0">${Number(m.odds).toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Kupon Qutusu</h2>
+              <p class="text-[11px] text-slate-400">${items.length} seçim aktivdir</p>
+            </div>
+            <button
+              type="button"
+              data-action="clear-coupon"
+              class="text-[11px] font-bold text-rose-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/25 transition cursor-pointer"
+            >
+              Təmizlə
+            </button>
+          </div>
+
+          <div class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5">
+            ${itemsHtml}
+          </div>
+
+          <div class="rounded-xl bg-[#090e1a]/85 border border-slate-800 p-3.5 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Ümumi Əmsal</span>
+              <span class="text-base font-black text-amber-400">${totalOdds.toFixed(2)}</span>
+            </div>
+
+            <div>
+              <label for="stakeInput_${contextPrefix}" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                Məbləğ (AZN)
+              </label>
+              <input
+                id="stakeInput_${contextPrefix}"
+                type="number"
+                min="1"
+                step="1"
+                value="${stake}"
+                oninput="handleStakeInput(this.value)"
+                class="w-full px-3 py-2 rounded-xl glass-subtle text-sm font-bold text-white focus:outline-none focus:border-emerald-400"
+              />
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+              <span class="text-slate-300 font-semibold">Potensial Uduş</span>
+              <span class="text-lg font-black text-emerald-400">${potentialReturn.toFixed(2)} AZN</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-action="share-coupon-wa"
+            class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            WhatsApp-da Paylaş
+          </button>
+        </div>
+      `;
+    }
+
+    function handleStakeInput(val) {
+      const parsed = parseFloat(val);
+      couponStake = Number.isFinite(parsed) && parsed > 0 ? parsed : 20;
+      renderCouponPanels();
+    }
+
+    function renderCouponPanels() {
+      const desktopPanel = document.getElementById("desktopCouponPanel");
+      const drawerBody = document.getElementById("mobileCouponDrawerBody");
+
+      if (desktopPanel) {
+        desktopPanel.innerHTML = buildCouponBuilderHTML("desktop");
+      }
+      if (drawerBody) {
+        drawerBody.innerHTML = buildCouponBuilderHTML("mobile");
+      }
+
+      const { items, totalOdds, potentialReturn } = calculateCouponTotals();
+      const mCount = document.getElementById("mobileCouponCount");
+      const mOdds = document.getElementById("mobileTotalOdds");
+      const mWin = document.getElementById("mobilePotentialWin");
+
+      if (mCount) mCount.textContent = items.length;
+      if (mOdds) mOdds.textContent = totalOdds.toFixed(2);
+      if (mWin) mWin.textContent = `${potentialReturn.toFixed(2)} AZN`;
+    }
+
+    function shareCouponWhatsApp() {
+      const { items, totalOdds, stake, potentialReturn } = calculateCouponTotals();
+      if (items.length === 0) {
+        showToast("Əvvəlcə kupona ən azı bir proqnoz əlavə edin");
+        return;
+      }
+
+      const lines = [
+        "*GOALMETR.AZ — Analiz Kuponu*",
+        "────────────────────────"
+      ];
+
+      items.forEach((m, idx) => {
+        const dt = formatBakuDateParts(m.kickoffISO);
+        lines.push(
+          `${idx + 1}. *${m.home} — ${m.away}* (${dt.fullLabel})`,
+          `   Proqnoz: *${m.forecast}* | Əmsal: *${Number(m.odds).toFixed(2)}*`
+        );
+      });
+
+      lines.push(
+        "────────────────────────",
+        `Ümumi Əmsal: *${totalOdds.toFixed(2)}*`,
+        `Məbləğ: *${stake.toFixed(2)} AZN*`,
+        `Potensial Uduş: *${potentialReturn.toFixed(2)} AZN*`
+      );
+
+      const url = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openMobileCouponDrawer() {
+      const drawer = document.getElementById("mobileCouponDrawer");
+      drawer.classList.remove("hidden");
+      drawer.classList.add("flex");
+    }
+
+    function closeMobileCouponDrawer() {
+      const drawer = document.getElementById("mobileCouponDrawer");
+      drawer.classList.add("hidden");
+      drawer.classList.remove("flex");
+    }
+
+    // ==================== PRIVACY-FIRST VIP NOTIFICATION & APPROVAL ====================
+    function openVipModal() {
+      renderVipModal();
+      const modal = document.getElementById("vipModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeVipModal() {
+      const modal = document.getElementById("vipModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function selectVipPackage(pkgName) {
+      if (!pkgName) return;
+      selectedVipPackage = pkgName;
+      renderVipModal();
+    }
+
+    function regenerateVipRequestCode() {
+      vipRequestCode = generateRequestCode();
+      renderVipModal();
+      showToast("Yeni sorğu kodu yaradıldı");
+    }
+
+    function saveVipEndpoint() {
+      const input = document.getElementById("vipWebhookUrlInput");
+      const raw = ((input && input.value) || "").trim();
+      if (raw && !/^https?:\/\//i.test(raw)) {
+        showToast("Düzgün https:// və ya http:// ünvanı daxil edin");
+        return;
+      }
+      vipEndpointUrl = raw;
+      saveStringStorage(VIP_ENDPOINT_KEY, vipEndpointUrl);
+      showToast(vipEndpointUrl ? "Bildiriş ünvanı saxlanıldı" : "Yerli bildiriş növbəsi rejimi aktivdir");
+    }
+
+    async function sendVipNotificationRequest() {
+      const feedbackEl = document.getElementById("vipDispatchFeedback");
+      const approvalCode = generateApprovalCode(vipRequestCode);
+      const timeLabel = new Intl.DateTimeFormat("az-AZ", {
+        timeZone: "Asia/Baku",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(new Date());
+
+      const payload = {
+        event: "vip_request",
+        platform: "GOALMETR.AZ",
+        requestCode: vipRequestCode,
+        approvalCode,
+        package: selectedVipPackage,
+        timestampAZT: timeLabel
+      };
+
+      let deliveryStatus = "Yerli növbəyə düşdü";
+
+      if (vipEndpointUrl) {
+        try {
+          const resp = await fetch(vipEndpointUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          deliveryStatus = resp.ok ? "Kanal göndərildi + Yerli növbə" : `HTTP ${resp.status} + Yerli növbə`;
+        } catch (_) {
+          deliveryStatus = "Yerli növbəyə düşdü";
+        }
+      }
+
+      const entry = {
+        id: `${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        requestCode: vipRequestCode,
+        approvalCode,
+        pkg: selectedVipPackage,
+        timeAZT: timeLabel,
+        deliveryStatus,
+        approved: false
+      };
+
+      vipNotificationQueue.unshift(entry);
+      vipNotificationQueue = vipNotificationQueue.slice(0, 15);
+      saveQueueStorage(VIP_QUEUE_KEY, vipNotificationQueue);
+
+      if (feedbackEl) {
+        feedbackEl.innerHTML = `
+          ✓ Bildiriş qeydə alındı (<span class="font-mono text-emerald-400">${escapeHtml(vipRequestCode)}</span>) — Təsdiq kodu: <span class="font-mono text-amber-300 font-bold">${escapeHtml(approvalCode)}</span>
+        `;
+      }
+
+      renderVipModal();
+      showToast("Yeni VİP bildirişi göndərildi");
+    }
+
+    function approveQueueItem(entryId) {
+      const target = vipNotificationQueue.find((item) => item.id === entryId);
+      if (!target) return;
+      target.approved = true;
+      saveQueueStorage(VIP_QUEUE_KEY, vipNotificationQueue);
+
+      const codeInput = document.getElementById("vipApprovalCodeInput");
+      if (codeInput) codeInput.value = target.approvalCode;
+
+      setVipUnlocked(true);
+      showToast(`Təsdiq kodu (${target.approvalCode}) aktivləşdirildi — VİP açıqdır`);
+    }
+
+    function unlockVipWithCode() {
+      const input = document.getElementById("vipApprovalCodeInput");
+      const entered = ((input && input.value) || "").trim().toUpperCase();
+      if (!entered) {
+        showToast("Təsdiq kodunu daxil edin");
+        return;
+      }
+
+      const queuedMatch = vipNotificationQueue.find(
+        (item) => item.approvalCode.toUpperCase() === entered || item.requestCode.toUpperCase() === entered
+      );
+      const expectedForCurrent = generateApprovalCode(vipRequestCode).toUpperCase();
+
+      if (queuedMatch || entered === expectedForCurrent || entered === "VIP2026") {
+        if (queuedMatch) {
+          queuedMatch.approved = true;
+          saveQueueStorage(VIP_QUEUE_KEY, vipNotificationQueue);
+        }
+        setVipUnlocked(true);
+        showToast("VİP proqnozlar açıldı!");
+      } else {
+        showToast("Kod uyğun gəlmədi — bildiriş növbəsindən təsdiq kodu yaradın");
+      }
+    }
+
+    function clearVipNotificationQueue() {
+      vipNotificationQueue = [];
+      saveQueueStorage(VIP_QUEUE_KEY, vipNotificationQueue);
+      renderVipModal();
+      showToast("Bildiriş növbəsi təmizləndi");
+    }
+
+    function renderVipModal() {
+      const codeEl = document.getElementById("vipRequestCodeDisplay");
+      const pkgLabelEl = document.getElementById("vipSelectedPkgLabel");
+      const bannerEl = document.getElementById("vipStatusBanner");
+      const revokeBtn = document.getElementById("revokeVipBtn");
+      const endpointInput = document.getElementById("vipWebhookUrlInput");
+      const queueListEl = document.getElementById("vipNotificationQueueList");
+
+      if (codeEl) codeEl.textContent = vipRequestCode;
+      if (pkgLabelEl) pkgLabelEl.textContent = selectedVipPackage;
+      if (endpointInput && document.activeElement !== endpointInput) {
+        endpointInput.value = vipEndpointUrl;
+      }
+
+      document.querySelectorAll(".vip-pkg-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-pkg") === selectedVipPackage;
+        btn.className = isSelected
+          ? "vip-pkg-btn p-2.5 rounded-xl border border-amber-400 bg-amber-500/15 text-left transition cursor-pointer"
+          : "vip-pkg-btn p-2.5 rounded-xl border border-slate-800 bg-slate-900/70 hover:border-slate-700 text-left transition cursor-pointer";
+      });
+
+      if (bannerEl) {
+        if (isVipUnlocked) {
+          bannerEl.className = "rounded-xl p-3.5 border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 text-xs font-bold flex items-center justify-between gap-2";
+          bannerEl.innerHTML = `
+            <span>✓ VİP AKTİVDİR — Bütün VİP proqnozlar açıqdır</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black">AKTİV</span>
+          `;
+        } else {
+          bannerEl.className = "rounded-xl p-3.5 border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-bold flex items-center justify-between gap-2";
+          bannerEl.innerHTML = `
+            <span>🔒 PROQNOZA BAXMAQ ÜÇÜN VİP ƏLDƏ EDİN</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-black">KİLİDLİ</span>
+          `;
+        }
+      }
+
+      if (revokeBtn) {
+        if (isVipUnlocked) revokeBtn.classList.remove("hidden");
+        else revokeBtn.classList.add("hidden");
+      }
+
+      if (queueListEl) {
+        if (vipNotificationQueue.length === 0) {
+          queueListEl.innerHTML = `
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-center text-[11px] text-slate-400">
+              Hələ bildiriş göndərilməyib. "Bildiriş Göndər" düyməsinə basaraq sorğu yaradın.
+            </div>
+          `;
+        } else {
+          queueListEl.innerHTML = vipNotificationQueue.map((item) => `
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono font-black text-emerald-400">${escapeHtml(item.requestCode)}</span>
+                  <span class="text-[10px] text-slate-400">${escapeHtml(item.timeAZT)} AZT</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(item.deliveryStatus)}</span>
+                </div>
+                <div class="text-[11px] text-slate-300 truncate mt-0.5">
+                  ${escapeHtml(item.pkg)} • Təsdiq kodu: <strong class="font-mono text-amber-300">${escapeHtml(item.approvalCode)}</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-action="approve-queue-item"
+                data-entry-id="${escapeHtml(item.id)}"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition cursor-pointer shrink-0 ${
+                  item.approved
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                    : "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+                }"
+              >
+                ${item.approved ? "✓ Təsdiqləndi" : "Təsdiqlə"}
+              </button>
+            </div>
+          `).join("");
+        }
+      }
+    }
+
+    // ==================== ADD NEW ANALYSIS MODAL ====================
+    function openAddModal() {
+      const modal = document.getElementById("addAnalysisModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById("addAnalysisModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitNewAnalysis(e) {
+      e.preventDefault();
+      const league = document.getElementById("inpLeague").value;
+      const category = document.getElementById("inpCategory").value;
+      const home = document.getElementById("inpHome").value.trim();
+      const away = document.getElementById("inpAway").value.trim();
+      const rawDt = document.getElementById("inpKickoff").value;
+      const kickoffISO = rawDt ? `${rawDt}:00+04:00` : "2026-11-27T19:00:00+04:00";
+      const forecast = document.getElementById("inpForecast").value.trim();
+      const odds = parseFloat(document.getElementById("inpOdds").value) || 1.75;
+      const risk = document.getElementById("inpRisk").value;
+      const stake = document.getElementById("inpStake").value.trim() || "4/10";
+      const note = document.getElementById("inpNote").value.trim();
+
+      const created = {
+        id: Date.now(),
+        league,
+        category,
+        home,
+        away,
+        kickoffISO,
+        forecast,
+        odds,
+        risk,
+        stake,
+        note,
+        h2h: `${home} və ${away} arasında son statistik və taktiki göstəricilərə əsaslanan analiz qeydi.`,
+        homeFormStats: {
+          xg: 1.82,
+          xga: 0.98,
+          cleanSheets: 2,
+          bttsPct: 60,
+          possession: 56,
+          shotsOnTarget: 5.5,
+          last5: [
+            { opp: "Son Oyun 1", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "Son Oyun 2", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Son Oyun 3", ha: "E", gf: 3, ga: 1, res: "W" },
+            { opp: "Son Oyun 4", ha: "S", gf: 1, ga: 2, res: "L" },
+            { opp: "Son Oyun 5", ha: "E", gf: 2, ga: 0, res: "W" }
+          ]
+        },
+        awayFormStats: {
+          xg: 1.48,
+          xga: 1.22,
+          cleanSheets: 1,
+          bttsPct: 60,
+          possession: 51,
+          shotsOnTarget: 4.6,
+          last5: [
+            { opp: "Son Oyun 1", ha: "S", gf: 1, ga: 2, res: "L" },
+            { opp: "Son Oyun 2", ha: "E", gf: 2, ga: 1, res: "W" },
+            { opp: "Son Oyun 3", ha: "S", gf: 1, ga: 1, res: "D" },
+            { opp: "Son Oyun 4", ha: "E", gf: 2, ga: 0, res: "W" },
+            { opp: "Son Oyun 5", ha: "S", gf: 1, ga: 2, res: "L" }
+          ]
+        }
+      };
+
+      matches.unshift(created);
+      document.getElementById("newAnalysisForm").reset();
+      document.getElementById("inpKickoff").value = "2026-11-27T19:00";
+      document.getElementById("inpOdds").value = "1.75";
+      document.getElementById("inpStake").value = "4/10";
+      closeAddModal();
+      renderApp();
+      showToast("Yeni analiz siyahıya əlavə edildi");
+    }
+
+    // ==================== UTILITIES & CENTRAL EVENT DELEGATION ====================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      const textEl = document.getElementById("toastText");
+      textEl.textContent = message;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 2400);
+    }
+
+    function renderApp() {
+      renderMatchesGrid();
+      renderCouponPanels();
+    }
+
+    function handleGlobalAction(action, targetEl) {
+      switch (action) {
+        case "reset-filters":
+          resetAllFilters();
+          break;
+        case "open-vip-modal":
+          openVipModal();
+          break;
+        case "close-vip-modal":
+          closeVipModal();
+          break;
+        case "open-add-modal":
+          openAddModal();
+          break;
+        case "close-add-modal":
+          closeAddModal();
+          break;
+        case "close-detail-modal":
+          closeDetailModal();
+          break;
+        case "open-mobile-coupon":
+          openMobileCouponDrawer();
+          break;
+        case "close-mobile-coupon":
+          closeMobileCouponDrawer();
+          break;
+        case "open-detail": {
+          const id = Number(targetEl.getAttribute("data-id"));
+          if (id) openDetailModal(id);
+          break;
+        }
+        case "toggle-coupon": {
+          const id = Number(targetEl.getAttribute("data-id"));
+          if (id) toggleCouponSelection(id);
+          break;
+        }
+        case "clear-coupon":
+          clearCoupon();
+          break;
+        case "share-coupon-wa":
+          shareCouponWhatsApp();
+          break;
+        case "new-vip-code":
+          regenerateVipRequestCode();
+          break;
+        case "select-vip-pkg": {
+          const pkg = targetEl.getAttribute("data-pkg");
+          selectVipPackage(pkg);
+          break;
+        }
+        case "send-vip-notification":
+          sendVipNotificationRequest();
+          break;
+        case "unlock-vip-code":
+          unlockVipWithCode();
+          break;
+        case "revoke-vip":
+          setVipUnlocked(false);
+          showToast("VİP girişi bağlandı");
+          break;
+        case "save-webhook":
+          saveVipEndpoint();
+          break;
+        case "clear-vip-queue":
+          clearVipNotificationQueue();
+          break;
+        case "approve-queue-item": {
+          const entryId = targetEl.getAttribute("data-entry-id");
+          if (entryId) approveQueueItem(entryId);
+          break;
+        }
+        default:
+          break;
+      }
+    }
+
+    // Delegated click handler across the entire document
+    document.addEventListener("click", (e) => {
+      const actionEl = e.target.closest("[data-action]");
+      if (actionEl) {
+        const action = actionEl.getAttribute("data-action");
+        handleGlobalAction(action, actionEl);
+        return;
+      }
+
+      const dateBtn = e.target.closest("#dateFilterBar button[data-date]");
+      if (dateBtn) {
+        activeDate = dateBtn.getAttribute("data-date");
+        renderApp();
+        return;
+      }
+
+      const leagueBtn = e.target.closest("#leagueFilterBar button[data-league]");
+      if (leagueBtn) {
+        activeLeague = leagueBtn.getAttribute("data-league");
+        renderApp();
+        return;
+      }
+
+      const catBtn = e.target.closest("#categoryFilterBar button[data-category]");
+      if (catBtn) {
+        activeCategory = catBtn.getAttribute("data-category");
+        renderApp();
+        return;
+      }
+
+      // Close modal on backdrop click
+      const modalBackdrop = e.target.closest("#detailModal, #addAnalysisModal, #mobileCouponDrawer, #vipModal");
+      if (modalBackdrop && e.target === modalBackdrop) {
+        modalBackdrop.classList.add("hidden");
+        modalBackdrop.classList.remove("flex");
+      }
+    });
+
+    // Form submission & keyboard Escape
+    document.getElementById("newAnalysisForm").addEventListener("submit", submitNewAnalysis);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDetailModal();
+        closeAddModal();
+        closeMobileCouponDrawer();
+        closeVipModal();
+      }
+    });
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      updateAztClock();
+      renderApp();
+      setInterval(updateAztClock, 1000);
+      setInterval(renderMatchesGrid, 30000);
+    });
+  </script>
+</body>
+</html>
+```
